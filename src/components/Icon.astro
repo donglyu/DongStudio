@@ -1,0 +1,6 @@
+---
+const { p } = Astro.props
+---
+<span class:list={['app-icon', p.color]} aria-hidden="true">
+  {p.icon ? <img src={p.icon} alt="" /> : p.symbol || p.name[0]}
+</span>

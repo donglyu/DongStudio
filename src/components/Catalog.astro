@@ -1,0 +1,74 @@
+---
+import { projects } from '../content'
+import Card from './Card.astro'
+const categories = [...new Set(['全部', 'macOS', 'iOS', 'Web', ...projects.flatMap(p => p.platforms), '开源', ...projects.map(p => p.category)])]
+---
+<section class="catalog" id="catalog">
+  <div class="section-head">
+    <div><h2>全部作品</h2><p>探索工作、生活与创意中的小工具。</p></div>
+    <span class="result-count" id="count" aria-live="polite">{projects.length} 个作品</span>
+  </div>
+  <div class="toolbar">
+    <div class="filters" aria-label="项目分类">
+      {categories.map(c => <button class:list={['filter',{selected:c==='全部'}]} data-filter={c} aria-pressed={c==='全部'}>{c}</button>)}
+    </div>
+    <div class="tools">
+      <label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="搜索作品…" aria-label="搜索作品" /></label>
+      <select id="sort" aria-label="作品排序"><option value="推荐">推荐排序</option><option value="名称">按名称</option></select>
+      <div class="view-switch">
+        <button id="grid-view" aria-label="网格视图" title="网格视图">▦</button>
+        <button id="list-view" aria-label="列表视图" title="列表视图">☰</button>
+      </div>
+    </div>
+  </div>
+  <div id="project-results">
+    <div class="project-grid">{projects.map(p => <Card p={p} />)}</div>
+    <div class="empty" hidden><h3>暂无匹配作品</h3><button id="clear">查看全部作品</button></div>
+  </div>
+</section>
+<script>
+  const grid = document.querySelector('.project-grid')!
+  const cards = Array.from(grid.querySelectorAll<HTMLElement>('.project-card'))
+  const search = document.querySelector<HTMLInputElement>('#search')!
+  const sort = document.querySelector<HTMLSelectElement>('#sort')!
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]')
+  let filter = '全部'
+
+  function update() {
+    const query = search.value.trim().toLowerCase()
+    const matches = cards.filter(card =>
+      (filter === '全部' || JSON.parse(card.dataset.filters!).includes(filter)) &&
+      card.dataset.keywords!.includes(query))
+    if (sort.value === '名称') matches.sort((a,b) => a.dataset.name!.localeCompare(b.dataset.name!))
+    grid.replaceChildren(...matches)
+    document.querySelector<HTMLElement>('#project-results .empty')!.hidden = matches.length > 0
+    document.querySelector('#count')!.textContent = matches.length + ' 个作品'
+    buttons.forEach(button => {
+      const selected = button.dataset.filter === filter
+      button.classList.toggle('selected', selected)
+      button.setAttribute('aria-pressed', String(selected))
+    })
+  }
+
+  buttons.forEach(button => button.onclick = () => {
+    filter = button.dataset.filter!
+    update()
+  })
+  search.oninput = sort.onchange = update
+  document.querySelector<HTMLButtonElement>('#clear')!.onclick = () => {
+    search.value = ''
+    filter = '全部'
+    update()
+  }
+  const views = document.querySelectorAll<HTMLButtonElement>('.view-switch button')
+  function setView(id: string) {
+    grid.classList.toggle('list-mode', id === 'list-view')
+    views.forEach(button => {
+      button.classList.toggle('active', button.id === id)
+      button.setAttribute('aria-pressed', String(button.id === id))
+    })
+  }
+  views.forEach(button => button.onclick = () => setView(button.id))
+  setView('grid-view')
+  update()
+</script>

@@ -1,0 +1,66 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Icon from '../components/Icon.astro'
+import Cover from '../components/Cover.astro'
+import { articles, base } from '../content'
+
+const { p } = Astro.props
+const { Content, Guide, Changelog, links } = p
+const related = articles.filter(post => post.project === p.slug)
+const actions = [
+  ['下载安装包', links.download], ['App Store', links.appStore],
+  ['访问官网', links.website], ['GitHub 源码', links.github],
+].filter(([,url]) => url)
+---
+<Layout title={p.name} section="projects">
+  <div class="container page">
+    <a class="back-link" href={base + 'projects/'}>‹ 全部作品</a>
+    <div class="detail-heading">
+      <Icon p={p} />
+      <div><div class="detail-platform">{p.platforms.join(' · ')} / {p.category}</div>
+        <h1>{p.name}</h1><p>{p.subtitle}</p>
+      </div>
+    </div>
+    <div class="detail-layout">
+      <div>
+        {(p.cover || p.concept) && <div class="detail-cover"><Cover p={p} /></div>}
+        <nav class="anchors">
+          <a href="#intro">项目介绍</a>
+          {related.length > 0 && <a href="#notes">开发记录</a>}
+          {Guide && <a href="#guide">使用指南</a>}
+          {Changelog && <a href="#changelog">更新日志</a>}
+        </nav>
+        <section id="intro" class="detail-section prose">
+          <Content />
+          {p.screenshots.length > 0 && <div class="screenshots">
+            {p.screenshots.map((src,i) => <img src={src} loading="lazy" alt={p.name + ' 截图 ' + (i+1)} />)}
+          </div>}
+        </section>
+        {related.length > 0 && <section id="notes" class="detail-section prose">
+          <h2>开发记录</h2>
+          {related.map(post => <article class="update-item">
+            <time>{post.date.toISOString().slice(0,10)}</time>
+            <h3><a href={post.url}>{post.title}</a></h3>
+            <p>{post.description}</p>
+          </article>)}
+        </section>}
+        {Guide && <section id="guide" class="detail-section prose"><h2>使用指南</h2><Guide /></section>}
+        {Changelog && <section id="changelog" class="detail-section prose"><h2>更新日志</h2><Changelog /></section>}
+      </div>
+      <aside class="detail-aside">
+        {actions.length > 0 && <h2>获取作品</h2>}
+        {actions.map(([label,url],i) => <a class={i ? 'secondary' : 'primary'} href={url} target="_blank" rel="noopener noreferrer">{label}</a>)}
+        {actions.length > 0 && <hr />}
+        <h2>作品信息</h2>
+        <dl>
+          <dt>平台</dt><dd>{p.platforms.join('、')}</dd>
+          <dt>分类</dt><dd>{p.category}</dd>
+          {p.version && <><dt>版本</dt><dd>{p.version}</dd></>}
+          <dt>状态</dt><dd>{p.status}</dd>
+        </dl>
+        <div class="tag-list">{p.tags.map(tag => <span>{tag}</span>)}</div>
+        {related.length > 0 && <a class="secondary notes-link" href={related[0].url}>阅读最新开发记录</a>}
+      </aside>
+    </div>
+  </div>
+</Layout>

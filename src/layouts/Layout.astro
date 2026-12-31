@@ -1,0 +1,38 @@
+---
+import '../assets/style.css'
+const {title, section} = Astro.props
+const base = import.meta.env.BASE_URL
+const nav = [['home','首页'],['projects','全部作品'],['photos','摄影'],['articles','文章'],['updates','更新日志'],['about','关于']]
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Dong Studio 收录个人软件作品、摄影系列与开发手记。">
+<title>{title} — Dong Studio</title>
+<script is:inline>try{document.documentElement.dataset.theme=localStorage.getItem('echo-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+{section === 'home' && (<script is:inline>
+  const route = location.hash.slice(1)
+  if (/^(projects|updates|about|project\/[a-z0-9-]+)$/.test(route)) {
+    location.replace('./' + route.replace('project/', 'projects/') + '/')
+  }
+</script>)}
+</head>
+<body>
+<header class="topbar"><div class="nav-wrap">
+<a class="brand" href={base} aria-label="Dong Studio 首页"><span class="brand-mark"><i></i><i></i><i></i></span><span>Dong<span class="brand-studio">Studio</span></span></a>
+<nav aria-label="主导航">
+  {nav.map(([key, label]) => (
+    <a href={base + (key === 'home' ? '' : key + '/')} class:list={{active: section === key}}
+       aria-current={section === key ? 'page' : undefined}>{label}</a>
+  ))}
+</nav>
+<button id="theme" class="theme" aria-label="切换深浅色模式"><span id="theme-icon">☾</span></button>
+</div></header>
+<main id="app"><slot /></main>
+<footer><div class="footer-inner"><a class="brand" href={base}><span class="brand-mark"><i></i><i></i><i></i></span><span>Dong<span class="brand-studio">Studio</span></span></a><p>独立开发，持续创造。</p><span>© <span id="year">2026</span> Dong Studio</span></div></footer>
+<script>
+const theme=document.querySelector('#theme');function themeUI(){let isDark=document.documentElement.dataset.theme==='dark';document.querySelector('#theme-icon').textContent=isDark?'☀':'☾';theme.setAttribute('aria-label',isDark?'切换浅色模式':'切换深色模式');theme.title=theme.getAttribute('aria-label')}
+theme.onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('echo-theme',document.documentElement.dataset.theme)}catch(e){}themeUI()}; themeUI();
+</script>
+</body></html>

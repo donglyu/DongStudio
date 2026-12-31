@@ -1,0 +1,119 @@
+---
+import Photo from './Photo.astro'
+const { photos, featured = false } = Astro.props
+---
+<div class:list={['gallery', { featured }]} style={featured ? { '--count': photos.length } : {}}>
+  {photos.map(photo =>
+    <a href={photo.src} referrerpolicy="no-referrer" data-title={photo.title} data-date={photo.date} data-caption={photo.caption}
+      data-album={photo.album} data-url={photo.albumUrl} aria-label={'放大查看 ' + photo.title}>
+      <Photo photo={photo} />
+    </a>
+  )}
+  <dialog aria-label="查看照片">
+    <button class="close" aria-label="关闭大图" autofocus>×</button>
+    <button class="prev" aria-label="上一张" hidden={photos.length < 2}>‹</button>
+    <button class="next" aria-label="下一张" hidden={photos.length < 2}>›</button>
+    <div class="stage">
+      <img alt="" referrerpolicy="no-referrer" />
+      <p hidden>大图暂时无法加载</p>
+    </div>
+    <div class="info" aria-live="polite">
+      <strong></strong>
+      <p></p>
+      <small><span></span> <a></a></small>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.gallery').forEach(gallery => {
+    const items = [...gallery.querySelectorAll<HTMLAnchorElement>('a[data-title]')]
+    const dialog = gallery.querySelector('dialog')!
+    const image = dialog.querySelector('img')!
+    const error = dialog.querySelector('.stage p')!
+    const album = dialog.querySelector('a')!
+    let current = 0
+
+    function show(index: number) {
+      current = (index + items.length) % items.length
+      const item = items[current]
+      const { title, date, caption, album: name, url } = item.dataset
+      image.hidden = false
+      error.hidden = true
+      image.alt = title!
+      image.src = item.href
+      dialog.querySelector('strong')!.textContent = title!
+      dialog.querySelector('.info p')!.textContent = caption || ''
+      dialog.querySelector('.info span')!.textContent = `${current + 1} / ${items.length} · ${date}`
+      album.hidden = !url || location.pathname === url
+      album.textContent = name || ''
+      if (url) album.href = url
+    }
+
+    items.forEach((item, index) => item.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      show(index)
+      dialog.showModal()
+    }))
+    image.onerror = () => {
+      image.hidden = true
+      error.hidden = false
+    }
+    dialog.querySelector<HTMLButtonElement>('.close')!.onclick = () => dialog.close()
+    dialog.querySelector<HTMLButtonElement>('.prev')!.onclick = () => show(current - 1)
+    dialog.querySelector<HTMLButtonElement>('.next')!.onclick = () => show(current + 1)
+    dialog.onkeydown = event => {
+      if (event.key === 'ArrowLeft') show(current - 1)
+      if (event.key === 'ArrowRight') show(current + 1)
+    }
+    let startX = 0
+    let startY = 0
+    dialog.ontouchstart = event => {
+      startX = event.touches[0].clientX
+      startY = event.touches[0].clientY
+    }
+    dialog.ontouchend = event => {
+      const dx = event.changedTouches[0].clientX - startX
+      const dy = event.changedTouches[0].clientY - startY
+      if (!event.touches.length && Math.abs(dx) > Math.max(50, Math.abs(dy))) show(current + (dx < 0 ? 1 : -1))
+    }
+    dialog.onclose = () => image.removeAttribute('src')
+  })
+</script>
+
+<style>
+  .gallery { columns:3 290px; column-gap:16px }
+  .gallery > a { display:block; margin-bottom:16px; break-inside:avoid; border-radius:14px }
+  .featured { display:grid; grid-template-columns:repeat(var(--count),minmax(0,1fr)); gap:12px }
+  .featured > a { margin:0 }
+  .featured :global(.photo) { height:clamp(180px,22vw,300px) }
+  .featured :global(img:not([hidden])) { height:100%; object-fit:cover }
+  :global(html:has(dialog[open])) { overflow:hidden }
+  dialog {
+    position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none;
+    border:0; padding:0; background:#101114; color:white; text-align:center;
+  }
+  dialog[open] { display:grid; grid-template-rows:minmax(0,1fr) auto }
+  .stage { display:grid; place-items:center; padding:56px 64px 0; min-height:0; grid-template:100% / minmax(0,1fr) }
+  .stage img { width:100%; height:100%; object-fit:contain; min-width:0 }
+  .info { padding:18px 24px 26px; max-height:32dvh; overflow:auto; overflow-wrap:anywhere }
+  .info p { margin:4px 0; color:#ddd }
+  .info small { color:#bbb }
+  .info a { margin-left:12px; text-decoration:underline; text-underline-offset:4px }
+  button { position:absolute; color:white; background:#222a; border:1px solid #ffffff40; border-radius:50%;
+    font-size:28px; width:44px; height:44px; line-height:1 }
+  button:hover { background:#444 }
+  .prev,.next { top:45% }
+  .prev { left:12px }
+  .next,.close { right:12px }
+  .close { top:10px }
+  @media(max-width:680px) {
+    .gallery { columns:2; column-gap:8px }
+    .gallery > a { margin-bottom:8px }
+    .featured { grid-template-columns:repeat(2,1fr); gap:8px }
+    .featured > a:first-child:nth-last-child(odd) { grid-column:1/-1 }
+    .stage { padding:58px 0 0 }
+    .stage img { touch-action:pan-y pinch-zoom }
+  }
+</style>

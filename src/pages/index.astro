@@ -1,0 +1,37 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Catalog from '../components/Catalog.astro'
+import Card from '../components/Card.astro'
+import Gallery from '../components/Gallery.astro'
+import { picks } from '../photography'
+import { projects, base, recent } from '../content'
+const featured = projects.filter(p => p.featured)
+---
+<Layout title="个人软件作品集" section="home">
+<div class="container"><section class="hero"><div><div class="intro-label"><span class="intro-dot"></span> 独立开发者的数字工作室</div><h1>为日常创造，<br><span>让工具更好用。</span></h1><p>这里收录了我在开发、效率、创意与生活中的软件作品。<br class="desktop-break">每一个小工具，都源自一个真实的想法。</p><a class="primary" href={base + "projects/"}>探索全部作品</a></div><div class="hero-art" aria-hidden="true"><div class="orbit-bg"></div><div class="floating-card fc1">⌘</div><div class="floating-card fc2">✧</div><div class="floating-card fc3">›_</div><div class="floating-card fc4">▱</div><div class="floating-card fc5">≋</div></div></section>
+  {featured.length > 0 && <section class="featured">
+    <div class="section-head"><div><h2>精选作品</h2><p>从实际需求出发，打造更顺手的体验。</p></div>
+      <a class="text-link" href={base + 'projects/'}>查看全部</a>
+    </div>
+    <div class="featured-grid">{featured.map(p => <Card p={p} featured />)}</div>
+  </section>}
+  {picks.length > 0 && <section style="margin-top:clamp(38px,5vw,55px)">
+    <div class="section-head">
+      <h2>摄影选片</h2>
+      <a class="text-link" href={base + 'photos/'}>浏览摄影集</a>
+    </div>
+    <Gallery photos={picks} featured />
+  </section>}
+  {recent.length > 0 && <section class="recent">
+    <div class="section-head"><h2>最近动态</h2></div>
+    {recent.map(({title, date, type, url}) =>
+      <a href={url}>
+        <time datetime={date.toISOString()}>{date.toISOString().slice(0,10)}</time>
+        <span>{type}</span>
+        <strong>{title}</strong>
+      </a>
+    )}
+  </section>}
+  <Catalog />
+</div>
+</Layout>

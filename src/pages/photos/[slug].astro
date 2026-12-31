@@ -1,0 +1,24 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import Gallery from '../../components/Gallery.astro'
+import { albums } from '../../photography'
+import { base } from '../../content'
+
+export function getStaticPaths() {
+  return albums.map(album => ({ params: { slug: album.slug }, props: { album } }))
+}
+const { album } = Astro.props
+---
+<Layout title={album.title} section="photos">
+  <article class="container page">
+    <a class="back-link" href={base + 'photos/#series'}>‹ 全部系列</a>
+    <h1>{album.title}</h1>
+    <p class="page-lead"><time datetime={album.date}>{album.date}</time> · {album.photos.length} 张</p>
+    {album.note && <p class="note">{album.note}</p>}
+    <Gallery photos={album.photos} />
+  </article>
+</Layout>
+
+<style>
+  .note { max-width:680px; margin:0 0 32px; line-height:1.9; white-space:pre-line }
+</style>

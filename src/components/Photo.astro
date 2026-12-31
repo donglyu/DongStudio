@@ -1,0 +1,24 @@
+---
+const { photo } = Astro.props
+---
+<span class="photo">
+  <img src={photo.thumb} alt={photo.title} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+  <span hidden>{photo.title} · 暂时无法预览</span>
+</span>
+
+<script>
+  document.querySelectorAll<HTMLImageElement>('.photo img').forEach(img => {
+    function unavailable() {
+      img.hidden = true
+      img.nextElementSibling?.removeAttribute('hidden')
+    }
+    img.addEventListener('error', unavailable)
+    if (img.complete && !img.naturalWidth) unavailable()
+  })
+</script>
+
+<style>
+  .photo { display:block; overflow:hidden; border-radius:14px; background:var(--subtle) }
+  img:not([hidden]) { display:block; width:100%; height:auto }
+  span span:not([hidden]) { display:grid; place-items:center; min-height:140px; padding:16px; color:var(--muted) }
+</style>

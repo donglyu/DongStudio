@@ -1,0 +1,45 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import Gallery from '../../components/Gallery.astro'
+import Photo from '../../components/Photo.astro'
+import { albums, photos } from '../../photography'
+---
+<Layout title="摄影" section="photos">
+  <div class="container page">
+    <h1>摄影</h1>
+    <p class="page-lead">用镜头记录日常。</p>
+    {photos.length > 0 ? <>
+      {albums.length > 0 && <nav aria-label="摄影集目录" class="anchors">
+        <a href="#wall">照片墙</a>
+        <a href="#series">系列相册</a>
+      </nav>}
+      <section id="wall" aria-label="照片墙">
+        <Gallery photos={photos} />
+      </section>
+      {albums.length > 0 && <section id="series">
+        <div class="section-head"><h2>系列相册</h2></div>
+        <div class="albums">
+          {albums.map(album => <a href={album.url}>
+            <Photo photo={album.cover} />
+            <h3>{album.title}</h3>
+            <time datetime={album.date}>{album.date}</time> · {album.photos.length} 张
+          </a>)}
+        </div>
+      </section>}
+    </> : <div class="empty">
+      <span aria-hidden="true">▧</span>
+      <h3>摄影集待更新</h3>
+      <a class="text-link" href={import.meta.env.BASE_URL + 'projects/'}>先看看其他作品</a>
+    </div>}
+  </div>
+</Layout>
+
+<style>
+  section { scroll-margin-top:105px; margin-top:28px }
+  .albums { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); gap:24px }
+  .albums a { font-size:14px; color:var(--muted) }
+  .albums h3 { margin:12px 0 4px; color:var(--text); font-size:20px }
+  .albums a:hover h3 { color:var(--accent) }
+  .albums :global(.photo) { aspect-ratio:3/2 }
+  .albums :global(img:not([hidden])) { height:100%; object-fit:cover }
+</style>

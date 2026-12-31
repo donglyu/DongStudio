@@ -1,0 +1,7 @@
+---
+import { cover } from '../concept'
+const { p } = Astro.props
+---
+{p.cover ? <img class="cover" src={p.cover} alt={p.name + ' 封面'} /> :
+  p.concept ? <Fragment set:html={cover({color: p.color.replace(/[^a-z-]/g,''), cover: p.concept.replace(/[^a-z-]/g,'')})} /> :
+  <div class:list={['cover', p.color]}>{p.name}</div>}

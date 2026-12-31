@@ -1,0 +1,15 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { articles, base } from '../../content'
+---
+<Layout title="文章" section="articles">
+  <div class="container page">
+    <h1>文章</h1>
+    {articles.map(post => <article class="update-item">
+      <time>{post.date.toISOString().slice(0,10)}</time>
+      <h2><a href={post.url}>{post.title}</a></h2>
+      <p>{post.description}</p>
+    </article>)}
+    {!articles.length && <p class="page-lead">暂无文章。</p>}
+  </div>
+</Layout>

@@ -1,0 +1,32 @@
+{
+  "baseUrl": "",
+  "photos": [
+    {
+      "src": "",
+      "thumb": "",
+      "title": "",
+      "date": "",
+      "caption": "",
+      "featured": 1
+    }
+  ],
+  "albums": [
+    {
+      "slug": "",
+      "title": "",
+      "date": "",
+      "note": "",
+      "cover": "",
+      "photos": [
+        {
+          "src": "",
+          "thumb": "",
+          "title": "",
+          "date": "",
+          "caption": "",
+          "featured": 2
+        }
+      ]
+    }
+  ]
+}

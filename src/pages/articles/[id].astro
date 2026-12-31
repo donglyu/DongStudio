@@ -1,0 +1,20 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { articles, projects, base } from '../../content'
+export function getStaticPaths() {
+  return articles.map(post => ({params:{id:post.id}, props:{post}}))
+}
+const {title,date,Content,project} = Astro.props.post
+const related = projects.find(p => p.slug === project)
+---
+<Layout title={title} section="articles">
+  <article class="container page prose">
+    <a class="back-link" href={base + 'articles/'}>‹ 全部文章</a>
+    <h1>{title}</h1>
+    <div class="post-meta">
+      <time datetime={date.toISOString()}>{date.toISOString().slice(0,10)}</time>
+      {related && <a href={related.url}>查看 {related.name} 作品页</a>}
+    </div>
+    <Content />
+  </article>
+</Layout>

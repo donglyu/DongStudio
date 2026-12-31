@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { projects, base } from '../content'
+const updates = projects.filter(p => p.Changelog)
+---
+<Layout title="更新日志" section="updates">
+  <div class="container page">
+    <h1>更新日志</h1>
+    {updates.map(({name,url,Changelog}) =>
+      <article class="update-item prose"><h2><a href={url + '#changelog'}>{name}</a></h2><Changelog /></article>)}
+    {!updates.length && <div class="empty updates-empty"><h3>尚无正式更新记录</h3>
+      <a class="secondary" href={base + 'projects/'}>浏览全部作品</a></div>}
+  </div>
+</Layout>
